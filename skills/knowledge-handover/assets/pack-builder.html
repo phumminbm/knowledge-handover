@@ -1493,7 +1493,7 @@ button:disabled{opacity:.35;cursor:default}
     add('glossary.md', mdGlossary(k));
     add('change-log.md', mdChanges(k));
     add('manifest.yaml', manifest(k, names, attachmentNames));
-    names.forEach(function (n) { add('visuals/' + safeSeg(n, 'image'), images[n]); });
+    names.forEach(function (n) { add('visuals/' + safeRel(n), images[n]); });
     attachmentNames.forEach(function (n) { add('source-files/' + safeRel(n), attachments[n]); });
 
     var zipName = 'knowledge-handover_' + safeSeg(k.pack_id, 'KP-DRAFT') + '_' + safeSeg(k.saved_at, today()) + '.zip';
@@ -1582,7 +1582,15 @@ button:disabled{opacity:.35;cursor:default}
     setDone(1, !!pack);
     setDone(2, exp.length ? exp.every(function (n) { return images[n]; }) : (names.length > 0 || sourceNames.length > 0));
     setDone(3, !!pack && builtFor === text);
-    if (pack) KHCore.validate(pack, names, sourceNames).forEach(function (w) { var li = document.createElement('li'); li.textContent = w; $('warn').appendChild(li); });
+    if (pack) {
+      KHCore.validate(pack, names, sourceNames).forEach(function (w) { var li = document.createElement('li'); li.textContent = w; $('warn').appendChild(li); });
+      sourceNames.forEach(function (name) {
+        var meta = (pack.attachments || []).filter(function (a) { return a.original_path === name; })[0];
+        if (!meta || !meta.sensitive_checked) {
+          var li = document.createElement('li'); li.textContent = 'Source file ' + name + ': confidentiality review is not confirmed.'; $('warn').appendChild(li);
+        }
+      });
+    }
   }
   var builtFor = null;
   function setDone(n, on) { document.querySelector('.progress [data-step="' + n + '"]').classList.toggle('done', on); }
