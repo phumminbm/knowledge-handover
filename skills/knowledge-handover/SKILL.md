@@ -75,7 +75,7 @@ All channels produce the same Pack from `knowledge.json`, original image bytes a
 - **You can run Node.js:** use `node scripts/build_pack.js knowledge.json --images <folder> --attachments <folder> --out <folder>`.
 - **You cannot build files in this chat:** give the final save block and send the giver to the **Pack Builder**, where they paste the block, add images and original files, and download the ZIP. Nothing leaves their machine.
 
-The Pack contains `START-HERE.html`, `PACK-FOR-AI.md`, `knowledge.json`, process documents, task-specific SOP/Work Instruction/Runbook/Developer Guide files, original images under `visuals/` and original non-image files under `source-files/`. Details: `references/pack-format.md`.
+The Pack contains `START-HERE.html`, `PACK-FOR-AI.md`, `knowledge.json`, `handover-status.md` (only when handing over), process documents, task-specific SOP/Work Instruction/Runbook/Developer Guide files, original images under `visuals/` and approved original non-image files under `source-files/`. Details: `references/pack-format.md`.
 
 ## Receiver mode
 
