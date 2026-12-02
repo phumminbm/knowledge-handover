@@ -190,7 +190,7 @@ def md_for_ai(k):
     out+=md_open(k).replace("# ","### ",1)
     if k.get("attachments"):
         out+="\n## Original source files\n\n"
-        for a in k["attachments"]: out+="- **"+str(a.get("file_name") or a.get("original_path") or "")+"** — "+str(a.get("purpose") or "Original reference file")+"; "+str(a.get("pack_path") or "source-files/")+"; confidentiality review "+("confirmed" if a.get("sensitive_checked") else "not confirmed")+"\n"
+        for a in k["attachments"]: out+="- **"+str(a.get("file_name") or a.get("original_path") or "")+"** — "+str(a.get("purpose") or "Original reference file")+"; "+str(a.get("pack_path") or "excluded pending confidentiality review")+"; confidentiality review "+("confirmed" if a.get("sensitive_checked") else "not confirmed")+"\n"
     return out
 
 def default_message(k):
@@ -331,10 +331,18 @@ def build(pack,images,attachments,template,fonts):
     for name in attachments:
         if name not in refs:
             k.setdefault("attachments",[]).append({"file_name":pathlib.PurePosixPath(name).name,"original_path":name,"purpose":"Original source file supplied by the giver","sensitive_checked":False})
+    included_attachments={}
     for a in k.get("attachments") or []:
-        if a.get("original_path") and a["original_path"] not in attachments:warnings.append("Source file "+str(a["original_path"])+" is listed but was not supplied.")
-        if not a.get("sensitive_checked"):warnings.append("Source file "+str(a.get("file_name") or a.get("original_path"))+": confidentiality review is not confirmed.")
-        a["pack_path"]="source-files/"+safe_rel(a.get("original_path") or a.get("file_name"))
+        original=a.get("original_path")
+        if original and original not in attachments:
+            warnings.append("Source file "+str(original)+" is listed but was not supplied.")
+        if original in attachments and a.get("sensitive_checked"):
+            a["pack_path"]="source-files/"+safe_rel(original)
+            included_attachments[original]=attachments[original]
+        else:
+            a["pack_path"]=None
+            if not a.get("sensitive_checked"):
+                warnings.append("Source file "+str(a.get("file_name") or original)+": confidentiality review is not confirmed; file excluded from ZIP.")
     root=safe_seg(k.get("pack_id"),"KP-DRAFT");files={}
     def add(path,data):
         if data is not None and data!="":files[root+"/"+path]=data
@@ -360,9 +368,9 @@ def build(pack,images,attachments,template,fonts):
     if k.get("glossary"):add("glossary.md","# Glossary\n\n"+"".join("- **"+str(x.get("term",""))+"** — "+str(x.get("meaning",""))+"\n" for x in k["glossary"]))
     if k.get("change_log"):add("change-log.md","# Change log\n\n"+"".join("- "+str(x.get("date",""))+" · v"+str(x.get("version",""))+" · "+str(x.get("change",""))+" · "+str(x.get("by",""))+"\n" for x in k["change_log"]))
     q=lambda x:json.dumps(str(x if x is not None else ""),ensure_ascii=False)
-    add("manifest.yaml","\n".join(["schema_version: "+q(k.get("schema_version") or "1.0"),"knowledge_pack_id: "+q(k.get("pack_id")),"version: "+str(k.get("version",1)),"title: "+q(k.get("title")),"language: "+q(k.get("language")),"processes: ["+", ".join(q(x.get("id")) for x in k.get("processes") or [])+"]","assets: ["+", ".join(q(x) for x in images)+"]","source_files: ["+", ".join(q(x) for x in attachments)+"]","confidentiality: "+q(k.get("confidentiality") or "unset"),""]))
+    add("manifest.yaml","\n".join(["schema_version: "+q(k.get("schema_version") or "1.0"),"knowledge_pack_id: "+q(k.get("pack_id")),"version: "+str(k.get("version",1)),"title: "+q(k.get("title")),"language: "+q(k.get("language")),"processes: ["+", ".join(q(x.get("id")) for x in k.get("processes") or [])+"]","assets: ["+", ".join(q(x) for x in images)+"]","source_files: ["+", ".join(q(x) for x in included_attachments)+"]","confidentiality: "+q(k.get("confidentiality") or "unset"),""]))
     for name,data in images.items():add("visuals/"+safe_rel(name),data)
-    for name,data in attachments.items():add("source-files/"+safe_rel(name),data)
+    for name,data in included_attachments.items():add("source-files/"+safe_rel(name),data)
     zipname="knowledge-handover_"+safe_seg(k.get("pack_id"),"KP-DRAFT")+"_"+safe_seg(k.get("saved_at"),today())+".zip"
     return k,files,warnings,zipname,root
 
