@@ -110,6 +110,8 @@ processes        [{ id, name, summary, trigger, frequency, complete (bool),
 open_questions   [{ id, question, who_to_ask, refs: [], origin: "skipped"|"inferred"|"receiver"|"conflict" }]
 glossary         [{ term, meaning }]
 images           { "<file name>": { caption, captured_at, sensitive_checked (bool) } }
+attachments      [{ file_name, original_path, process_id, step_id, purpose, sensitive_checked (bool), pack_path }]
+                 original non-image files supplied by the giver; bytes are stored under source-files/
 change_log       [{ date, version, change, by }]
 handover_message text the giver can send with the zip (written in the giver's language)
 ```
@@ -197,7 +199,8 @@ For technical work, record `command` exactly as typed and `expected` as it appea
 │   ├── <id>-<slug>.docx          SOP or work instruction, to edit or file
 │   ├── <id>-<slug>.md            runbook or developer guide, for a repo or wiki
 │   └── <id>-<slug>.html          the same document, print-ready (Ctrl+P / ⌘P → Save as PDF)
-├── visuals/                      original images, untouched
+├── visuals/                      original images, untouched; display copies are embedded in START-HERE.html
+├── source-files/                  original PDFs, Word, Excel, CSV and other source files supplied by the giver
 ├── open-questions.md
 ├── glossary.md
 ├── change-log.md
@@ -205,4 +208,4 @@ For technical work, record `command` exactly as typed and `expected` as it appea
 └── README.md                     how to open and use the pack
 ```
 
-Only files with content are written. `START-HERE.html` embeds the images, so it can be sent alone; very large photo sets may make it heavy, so prefer a few clear images per task. Every task gets `documents/<id>-<slug>.html` plus a `.docx` (SOP, work instruction) or `.md` (runbook, developer guide). Each has the sections of its type and the procedure in the shape of the task's view. Status stays "Draft" until the task is complete, every item is `validated`, every "who can do it" label and pin is confirmed, and no open question points at it. Unconfirmed items are flagged. Document number, owner, effective date, approver and sign-off are left blank.
+Only files with content are written. `START-HERE.html` embeds image display copies, so it can be sent alone; very large photo sets may make it heavy, so prefer a few clear images per task. Original images remain unchanged in `visuals/`. Original non-image files remain unchanged in `source-files/` and are listed in `knowledge.json`; they are not embedded into `START-HERE.html`. Every task gets `documents/<id>-<slug>.html` plus a `.docx` (SOP, work instruction) or `.md` (runbook, developer guide). Each has the sections of its type and the procedure in the shape of the task's view. Status stays "Draft" until the task is complete, every item is `validated`, every "who can do it" label and pin is confirmed, and no open question points at it. Unconfirmed items are flagged. Document number, owner, effective date, approver and sign-off are left blank.
