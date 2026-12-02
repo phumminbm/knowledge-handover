@@ -69,7 +69,7 @@ Increase `version` each time. If the host can write files, also save `knowledge.
 
 ## Building the Pack
 
-All channels produce the same Pack from `knowledge.json`, original image bytes and approved source-file bytes.
+All channels produce the same Pack from `knowledge.json`, original image bytes and approved source-file bytes. Set each source file's `sensitive_checked: true` only after checking it and confirming the giver is permitted to pass it on; unreviewed files must remain outside the ZIP.
 
 - **You can run Python:** prefer `python scripts/build_pack_python.py knowledge.json --images <folder> --attachments <folder> --out <folder>`. This uses only Python's standard library and does not require Node.js. Attach the resulting ZIP to this same chat when downloads are supported.
 - **You can run Node.js:** use `node scripts/build_pack.js knowledge.json --images <folder> --attachments <folder> --out <folder>`.
