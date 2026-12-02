@@ -65,16 +65,17 @@ KNOWLEDGE-HANDOVER SAVE · KP-2569-0042 · v4 · 2026-11-23
 ```
 ````
 
-Increase `version` each time. If the host can write files, also save `knowledge.json` (and offer it as a download). If a block gets too long for the host, split it per task and say so. Images cannot travel in a text block: tell the giver which file names to give their pictures (`P01-S03.jpg`) so they can be added at build time.
+Increase `version` each time. If the host can write files, also save `knowledge.json` (and offer it as a download). If a block gets too long for the host, split it per task and say so. Images and original files cannot travel in a text save block: keep the actual uploaded bytes available to the build step. If this host cannot persist them, tell the giver which images and source files to select in the Pack Builder.
 
 ## Building the Pack
 
-All channels produce the same Pack from `knowledge.json` plus the image files.
+All channels produce the same Pack from `knowledge.json`, original image bytes and approved source-file bytes.
 
-- **You can run code:** `node scripts/build_pack.js knowledge.json --images <folder> --out <folder>` writes the Pack folder and its zip. Then share the zip and the handover message.
-- **You cannot run code:** give the final save block and send the giver to the **Pack Builder** (the `pack-builder.html` file shipped with this skill, or its web link), where they paste the block, drop in their images and download the zip. Nothing leaves their machine.
+- **You can run Python:** prefer `python scripts/build_pack_python.py knowledge.json --images <folder> --attachments <folder> --out <folder>`. This uses only Python's standard library and does not require Node.js. Attach the resulting ZIP to this same chat when downloads are supported.
+- **You can run Node.js:** use `node scripts/build_pack.js knowledge.json --images <folder> --attachments <folder> --out <folder>`.
+- **You cannot build files in this chat:** give the final save block and send the giver to the **Pack Builder**, where they paste the block, add images and original files, and download the ZIP. Nothing leaves their machine.
 
-The Pack contains `START-HERE.html` (opens in any browser, fully self-contained, with the step-by-step walkthrough), `PACK-FOR-AI.md` (one file any AI can learn from), `handover-status.md` (only when handing over), `profile/`, `processes/<id>-<name>/`, `open-questions.md`, `change-log.md` and the original images. Details: `references/pack-format.md`.
+The Pack contains `START-HERE.html`, `PACK-FOR-AI.md`, `knowledge.json`, process documents, task-specific SOP/Work Instruction/Runbook/Developer Guide files, original images under `visuals/` and original non-image files under `source-files/`. Details: `references/pack-format.md`.
 
 ## Receiver mode
 
