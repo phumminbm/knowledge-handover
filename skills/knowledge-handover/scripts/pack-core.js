@@ -248,7 +248,7 @@
       attachmentNames.forEach(function (n) { haveAttachments[n] = 1; });
       (k.attachments || []).forEach(function (a) {
         if (a.original_path && !haveAttachments[a.original_path]) w.push('Source file ' + a.original_path + ' was not provided.');
-        if (!a.sensitive_checked) w.push('Source file ' + (a.file_name || a.original_path || 'unnamed') + ': confidentiality review is not confirmed.');
+        if (!a.sensitive_checked) w.push('Source file ' + (a.file_name || a.original_path || 'unnamed') + ': confidentiality review is not confirmed; file excluded from ZIP.');
       });
     }
     if (hasHandover(k) && k.handover.expires && k.handover.expires < today()) w.push('Handover status expired on ' + k.handover.expires + '.');
