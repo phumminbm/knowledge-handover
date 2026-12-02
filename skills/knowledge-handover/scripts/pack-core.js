@@ -527,7 +527,7 @@
       '- **Documents:** `documents/` has every task as the document its line of work uses: an SOP or work instruction as a Word file (`.docx`), a runbook or developer guide in Markdown (`.md`), and each as a print-ready page (`.html`; press Ctrl+P and choose Save as PDF). Document number, owner, effective date and approver are left blank to fill in.',
       '- **Unanswered questions:** `open-questions.md`.',
       '- **Original images:** `visuals/` (unaltered).',
-      '- **Original files:** `source-files/` contains source spreadsheets, documents, PDFs and examples supplied by the giver.',
+      '- **Original files:** `source-files/` contains source spreadsheets, documents, PDFs and examples approved for handover; unreviewed files are excluded.',
       '- **Keeping it current:** `knowledge.json` is the source of everything here. Paste it into a chat that has the knowledge-handover skill, or into the Pack Builder, to update and rebuild the pack.',
       '',
       'Confidentiality: ' + (k.confidentiality || 'unset') + '. Store and share this pack only through channels your organisation approves.',
