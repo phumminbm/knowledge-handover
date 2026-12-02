@@ -133,7 +133,7 @@ button:disabled{opacity:.35;cursor:default}
     }
   };
   var lang = /^th/i.test(navigator.language || '') ? 'th' : 'en';
-  var pack = null, images = {}, attachments = {}, display = {};
+  var pack = null, images = {}, attachments = {}, display = {}, requiresReview = {};
   var $ = function (id) { return document.getElementById(id); };
   // Everything read from a pasted save block or a dropped file name is untrusted text.
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
@@ -182,7 +182,7 @@ button:disabled{opacity:.35;cursor:default}
       KHCore.validate(pack, names, sourceNames).forEach(function (w) { var li = document.createElement('li'); li.textContent = w; $('warn').appendChild(li); });
       sourceNames.forEach(function (name) {
         var meta = (pack.attachments || []).filter(function (a) { return a.original_path === name; })[0];
-        if ((!meta || !meta.sensitive_checked) && !$('reviewFiles').checked) {
+        if ((!meta || !meta.sensitive_checked || requiresReview[name]) && !$('reviewFiles').checked) {
           var li = document.createElement('li'); li.textContent = 'Source file ' + name + ': confidentiality review is not confirmed.'; $('warn').appendChild(li);
         }
       });
@@ -226,6 +226,10 @@ button:disabled{opacity:.35;cursor:default}
   }
 
   function addFiles(list) {
+    var hasSourceFiles = Array.prototype.some.call(list, function (f) {
+      return !(/^image\\//i.test(f.type) || /\\.(jpe?g|png|gif|webp|svg)$/i.test(f.webkitRelativePath || f.name));
+    });
+    if (hasSourceFiles) $('reviewFiles').checked = false;
     var jobs = Array.prototype.map.call(list, function (f) {
       return f.arrayBuffer().then(function (ab) {
         var bytes = new Uint8Array(ab), name = f.webkitRelativePath || f.name;
@@ -234,6 +238,7 @@ button:disabled{opacity:.35;cursor:default}
           return shrink(f, bytes).then(function (d) { if (d) display[name] = d; else delete display[name]; });
         }
         attachments[name] = bytes;
+        requiresReview[name] = true;
       });
     });
     Promise.all(jobs).then(refresh);
@@ -254,6 +259,7 @@ button:disabled{opacity:.35;cursor:default}
         var meta = p.attachments.filter(function (a) { return a.original_path === name; })[0];
         if (!meta) { meta = { file_name: name.split('/').pop(), original_path: name, purpose: 'Original source file supplied by the giver', sensitive_checked: false }; p.attachments.push(meta); }
         if ($('reviewFiles').checked) meta.sensitive_checked = true;
+        else if (requiresReview[name]) meta.sensitive_checked = false;
         meta.pack_path = 'source-files/' + name;
       });
     }
