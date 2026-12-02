@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { chromium, example, ROOT, SKILL } = require('./helpers');
+const { execFileSync } = require('child_process');
 
 const skip = !chromium && 'playwright not installed';
 let browser;
