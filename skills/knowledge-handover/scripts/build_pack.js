@@ -23,6 +23,7 @@ if (!input || input.startsWith('--')) {
   process.exit(2);
 }
 const imagesDir = arg('--images', null);
+const attachmentsDir = arg('--attachments', arg('--files', null));
 const outDir = arg('--out', '.');
 const noZip = process.argv.includes('--no-zip');
 
@@ -40,12 +41,30 @@ try {
 
 const images = {};
 if (imagesDir) {
-  for (const name of fs.readdirSync(imagesDir)) {
-    if (/\.(jpe?g|png|gif|webp)$/i.test(name)) images[name] = new Uint8Array(fs.readFileSync(path.join(imagesDir, name)));
-  }
+  const walk = (dir, prefix = '') => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      const rel = prefix ? prefix + '/' + entry.name : entry.name;
+      if (entry.isDirectory()) walk(full, rel);
+      else if (entry.isFile() && /\.(jpe?g|png|gif|webp|svg)$/i.test(entry.name)) images[rel] = new Uint8Array(fs.readFileSync(full));
+    }
+  };
+  walk(imagesDir);
+}
+const attachments = {};
+if (attachmentsDir) {
+  const walk = (dir, prefix = '') => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      const rel = prefix ? prefix + '/' + entry.name : entry.name;
+      if (entry.isDirectory()) walk(full, rel);
+      else if (entry.isFile() && !/\.(jpe?g|png|gif|webp|svg)$/i.test(entry.name)) attachments[rel] = new Uint8Array(fs.readFileSync(full));
+    }
+  };
+  walk(attachmentsDir);
 }
 
-const result = core.build(parsed.pack, images, { template, fontsCss });
+const result = core.build(parsed.pack, images, { template, fontsCss, attachments });
 for (const f of result.files) {
   const p = path.join(outDir, f.path);
   fs.mkdirSync(path.dirname(p), { recursive: true });
