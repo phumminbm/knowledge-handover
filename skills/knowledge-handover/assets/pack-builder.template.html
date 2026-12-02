@@ -227,7 +227,7 @@ button:disabled{opacity:.35;cursor:default}
 
   function addFiles(list) {
     var hasSourceFiles = Array.prototype.some.call(list, function (f) {
-      return !(/^image\\//i.test(f.type) || /\\.(jpe?g|png|gif|webp|svg)$/i.test(f.webkitRelativePath || f.name));
+      return !(/^image\//i.test(f.type) || /\.(jpe?g|png|gif|webp|svg)$/i.test(f.webkitRelativePath || f.name));
     });
     if (hasSourceFiles) $('reviewFiles').checked = false;
     var jobs = Array.prototype.map.call(list, function (f) {
