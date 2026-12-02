@@ -80,20 +80,34 @@ test('build produces every Pack file', () => {
   assert.match(r.zipName, /^knowledge-handover_KP-2026-0001_\d{4}-\d{2}-\d{2}\.zip$/);
 });
 
-test('build includes original source files and records their review status', () => {
+test('build includes original source files only after confidentiality review', () => {
+  const pack = example();
+  pack.attachments = [{
+    file_name: 'approval.csv', original_path: 'templates/approval.csv',
+    purpose: 'Approval template', process_id: 'P01', step_id: 'P01.S02',
+    sensitive_checked: true
+  }];
   const attachments = { 'templates/approval.csv': new TextEncoder().encode('field,value\\nname,example\\n') };
-  const r = core.build(example(), {}, { template, fontsCss: '', attachments });
+  const r = core.build(pack, {}, { template, fontsCss: '', attachments });
   const paths = r.files.map((f) => f.path);
   assert.ok(paths.includes('KP-2026-0001/source-files/templates/approval.csv'));
   const k = JSON.parse(r.files.find((f) => f.path.endsWith('/knowledge.json')).data);
-  assert.deepStrictEqual(k.attachments[0], {
-    file_name: 'approval.csv', original_path: 'templates/approval.csv',
-    purpose: 'Original source file supplied by the giver', sensitive_checked: false,
-    pack_path: 'source-files/templates/approval.csv'
-  });
-  assert.ok(r.warnings.some((w) => /confidentiality review is not confirmed/.test(w)));
+  assert.strictEqual(k.attachments[0].pack_path, 'source-files/templates/approval.csv');
+  assert.strictEqual(k.attachments[0].sensitive_checked, true);
+  assert.strictEqual(k.attachments[0].process_id, 'P01');
   assert.match(r.files.find((f) => f.path.endsWith('/PACK-FOR-AI.md')).data, /approval.csv/);
   assert.match(r.files.find((f) => f.path.endsWith('/manifest.yaml')).data, /source_files:/);
+});
+
+test('build excludes original source files until confidentiality review is confirmed', () => {
+  const attachments = { 'templates/approval.csv': new TextEncoder().encode('field,value') };
+  const r = core.build(example(), {}, { template, fontsCss: '', attachments });
+  const paths = r.files.map((f) => f.path);
+  assert.ok(!paths.includes('KP-2026-0001/source-files/templates/approval.csv'));
+  const k = JSON.parse(r.files.find((f) => f.path.endsWith('/knowledge.json')).data);
+  assert.strictEqual(k.attachments[0].sensitive_checked, false);
+  assert.strictEqual(k.attachments[0].pack_path, null);
+  assert.ok(r.warnings.some((w) => /file excluded from ZIP/.test(w)));
 });
 
 test('validate warns when a declared original file is missing from the build', () => {
