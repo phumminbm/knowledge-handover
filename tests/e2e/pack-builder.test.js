@@ -80,6 +80,24 @@ test('no horizontal scroll at 360px', { skip }, async () => {
   await context.close();
 });
 
+test('the browser Pack Builder keeps non-image source files in source-files/', { skip }, async () => {
+  const { page, context, errors } = await open();
+  await paste(page);
+  await page.setInputFiles('#files', [{
+    name: 'approval.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('field,value\\nstatus,approved\\n')
+  }]);
+  await page.waitForFunction(() => /approval\\.csv/.test(document.getElementById('imgs').textContent));
+  const dl = page.waitForEvent('download');
+  await page.click('#buildZip');
+  const file = await (await dl).path();
+  const names = execFileSync('python3', ['-c', 'import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);print(z.testzip() or "ok");print("\\n".join(z.namelist()))', file], { encoding: 'utf8' });
+  assert.match(names, /source-files\\/approval\\.csv/);
+  assert.deepStrictEqual(errors, []);
+  await context.close();
+});
+
 test('the zip from the Pack Builder includes each task\'s document and its print page', { skip }, async () => {
   const { page, context, errors } = await open();
   await paste(page);
