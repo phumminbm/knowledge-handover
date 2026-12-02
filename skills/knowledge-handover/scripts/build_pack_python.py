@@ -196,8 +196,8 @@ def md_for_ai(k):
 def default_message(k):
     if k.get("handover_message"):return k["handover_message"]
     if k.get("language")=="th":
-        return 'ส่ง Knowledge Pack สำหรับ "'+str(k.get("title",""))+'" ให้นะครับ/ค่ะ\n\nแนบ ZIP นี้ในแชต AI แล้วพิมพ์ว่า "สอนงานจาก pack นี้" หรือเปิด START-HERE.html ใน Browser ได้เลย ไฟล์ต้นฉบับอยู่ใน source-files/ และภาพอยู่ใน visuals/\n'
-    return 'Here is the Knowledge Pack for "'+str(k.get("title",""))+'". Attach this ZIP to an AI chat and say "teach me from this pack", or open START-HERE.html in a browser. Original source files are in source-files/ and images are in visuals.\n'
+        return 'ส่ง Knowledge Pack สำหรับ "'+str(k.get("title",""))+'" ให้นะครับ/ค่ะ\n\nแนบ ZIP นี้ในแชต AI แล้วพิมพ์ว่า "สอนงานจาก pack นี้" หรือเปิด START-HERE.html ใน Browser ได้เลย ไฟล์ต้นฉบับที่ยืนยันแล้วอยู่ใน source-files/ และภาพอยู่ใน visuals/\n'
+    return 'Here is the Knowledge Pack for "'+str(k.get("title",""))+'". Attach this ZIP to an AI chat and say "teach me from this pack", or open START-HERE.html in a browser. Approved original source files are in source-files/ and images are in visuals. Files awaiting review are excluded from the ZIP.\n'
 
 def render_start(k,images,template,fonts):
     data=json.dumps(k,ensure_ascii=False,separators=(",",":")).replace("&","\\u0026").replace("<","\\u003c").replace(">","\\u003e").replace("\u2028","\\u2028").replace("\u2029","\\u2029")
@@ -349,7 +349,7 @@ def build(pack,images,attachments,template,fonts):
     add("START-HERE.html",render_start(k,images,template,fonts))
     add("PACK-FOR-AI.md",md_for_ai(k))
     add("knowledge.json",json.dumps(k,ensure_ascii=False,indent=2)+"\n")
-    add("README.md","# "+str(k.get("title") or "Knowledge pack")+"\n\nKnowledge pack "+str(k.get("pack_id"))+", version "+str(k.get("version",1))+", saved "+str(k.get("saved_at"))+".\n\n- Open START-HERE.html in a browser, or attach this ZIP/PACK-FOR-AI.md to an AI chat.\n- documents/ contains a task-specific document and print page.\n- visuals/ contains original images; source-files/ contains original files supplied by the giver.\n- knowledge.json is the source of truth. Store and share only through approved organisational channels.\n")
+    add("README.md","# "+str(k.get("title") or "Knowledge pack")+"\n\nKnowledge pack "+str(k.get("pack_id"))+", version "+str(k.get("version",1))+", saved "+str(k.get("saved_at"))+".\n\n- Open START-HERE.html in a browser, or attach this ZIP/PACK-FOR-AI.md to an AI chat.\n- documents/ contains a task-specific document and print page.\n- visuals/ contains original images; source-files/ contains original files approved for handover. Files awaiting confidentiality review are listed in knowledge.json but excluded.\n- knowledge.json is the source of truth. Store and share only through approved organisational channels.\n")
     msg=k.get("handover_message") or default_message(k);add("handover-message.txt",msg)
     if has_handover(k):add("handover-status.md",md_handover(k))
     add("profile/role-and-context.md",md_profile(k))
