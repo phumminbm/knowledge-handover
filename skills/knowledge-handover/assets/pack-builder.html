@@ -599,7 +599,7 @@ button:disabled{opacity:.35;cursor:default}
   // Text never becomes markup: inline characters are escaped, links are not auto-detected, and
   // each line is kept from starting a heading, list, quote, code block or setext underline.
   function mdLine(line) {
-    return line.replace(/^\s+/, '').replace(/[\\`*_\[\]<>|&]/g, '\\/*__CORE__*/')
+    return line.replace(/^\s+/, '').replace(/[\\`*_\[\]<>|&]/g, '\\$&')
       .replace(/(https?|ftp):\/\//gi, '$1:\\/\\/').replace(/\bwww\./gi, 'www\\.')
       .replace(/^([#=+\-~>])/, '\\$1').replace(/^(\d+)([.)])/, '$1\\$2');
   }
