@@ -157,6 +157,7 @@ button:disabled{opacity:.35;cursor:default}
     <h2><span class="n">2</span><span data-t="s2"></span></h2>
     <div class="drop" id="drop"><span data-t="drop"></span><input type="file" id="files" multiple hidden></div>
     <div class="imgs" id="imgs"></div>
+    <div class="row"><label><input type="checkbox" id="reviewFiles"> <span data-t="reviewFiles"></span></label></div>
     <div class="row"><label><input type="checkbox" id="shrink" checked> <span data-t="shrink"></span></label></div>
   </div>
 
@@ -1520,7 +1521,7 @@ button:disabled{opacity:.35;cursor:default}
       p1: 'Paste save block', p2: 'Add files', p3: 'Build',
       s1: 'Paste the latest save block (or several)', s2: 'Add screenshots and original files', s3: 'Build',
       drop: 'Drop screenshots, photos and original files here (PDF, Word, Excel, CSV, etc.), or click to choose. Keep the file names the AI gave you.',
-      shrink: 'Shrink large photos inside START-HERE.html (originals stay untouched in visuals/)', accent: 'Accent colour',
+      shrink: 'Shrink large photos inside START-HERE.html (originals stay untouched in visuals/)', reviewFiles: 'I reviewed every added source file and have permission to pass it on', accent: 'Accent colour',
       zip: 'Download pack (.zip)', html: 'START-HERE.html only', ai: 'PACK-FOR-AI.md only',
       privacy: 'Everything happens in this browser. Nothing is uploaded anywhere. Store and share the pack only through channels your organisation approves.',
       found: 'Pack', ver: 'version', tasks: 'tasks', procs: 'tasks with steps', needImgs: 'Images the pack expects', missing: 'missing', none: 'No images added.', added: 'added'
@@ -1530,7 +1531,7 @@ button:disabled{opacity:.35;cursor:default}
       p1: 'วาง save block', p2: 'เพิ่มไฟล์', p3: 'สร้าง Pack',
       s1: 'วางก้อนเซฟล่าสุด (วางหลายก้อนพร้อมกันได้)', s2: 'ใส่ภาพและไฟล์ต้นฉบับ', s3: 'สร้างไฟล์',
       drop: 'ลากภาพหน้าจอ รูปถ่าย และไฟล์ต้นฉบับ (PDF, Word, Excel, CSV ฯลฯ) มาวาง หรือคลิกเพื่อเลือก โดยคงชื่อไฟล์ตามที่ AI แจ้ง',
-      shrink: 'ย่อรูปใหญ่ในหน้า START-HERE.html (ภาพต้นฉบับใน visuals/ ไม่ถูกแก้)', accent: 'สีหลัก',
+      shrink: 'ย่อรูปใหญ่ในหน้า START-HERE.html (ภาพต้นฉบับใน visuals/ ไม่ถูกแก้)', reviewFiles: 'ตรวจไฟล์ต้นฉบับทุกไฟล์แล้ว และมีสิทธิ์ส่งต่อให้ผู้รับงาน', accent: 'สีหลัก',
       zip: 'ดาวน์โหลด Pack (.zip)', html: 'เฉพาะ START-HERE.html', ai: 'เฉพาะ PACK-FOR-AI.md',
       privacy: 'ทุกอย่างทำงานในเบราว์เซอร์นี้ ไม่มีการอัปโหลดข้อมูลไปที่ไหน เก็บและส่งต่อ Pack ผ่านช่องทางที่องค์กรอนุญาตเท่านั้น',
       found: 'Pack', ver: 'เวอร์ชัน', tasks: 'งาน', procs: 'งานที่มีขั้นตอน', needImgs: 'ภาพที่ Pack ต้องใช้', missing: 'ยังไม่มี', none: 'ยังไม่ได้ใส่ภาพ', added: 'ใส่แล้ว'
@@ -1586,7 +1587,7 @@ button:disabled{opacity:.35;cursor:default}
       KHCore.validate(pack, names, sourceNames).forEach(function (w) { var li = document.createElement('li'); li.textContent = w; $('warn').appendChild(li); });
       sourceNames.forEach(function (name) {
         var meta = (pack.attachments || []).filter(function (a) { return a.original_path === name; })[0];
-        if (!meta || !meta.sensitive_checked) {
+        if ((!meta || !meta.sensitive_checked) && !$('reviewFiles').checked) {
           var li = document.createElement('li'); li.textContent = 'Source file ' + name + ': confidentiality review is not confirmed.'; $('warn').appendChild(li);
         }
       });
@@ -1606,6 +1607,7 @@ button:disabled{opacity:.35;cursor:default}
     st.setProperty('--orb3', 'hsl(' + Math.round(h + 300) + ',65%,88%)');
   }
   $('save').addEventListener('input', refresh);
+  $('reviewFiles').addEventListener('change', refresh);
   $('accent').addEventListener('input', function () { $('accent').dataset.touched = '1'; orbs(); });
 
   function shrink(file, bytes) {
@@ -1651,6 +1653,15 @@ button:disabled{opacity:.35;cursor:default}
   function result() {
     var p = JSON.parse(JSON.stringify(pack));
     p.accent = $('accent').value;
+    if (Object.keys(attachments).length) {
+      p.attachments = p.attachments || [];
+      Object.keys(attachments).forEach(function (name) {
+        var meta = p.attachments.filter(function (a) { return a.original_path === name; })[0];
+        if (!meta) { meta = { file_name: name.split('/').pop(), original_path: name, purpose: 'Original source file supplied by the giver', sensitive_checked: false }; p.attachments.push(meta); }
+        if ($('reviewFiles').checked) meta.sensitive_checked = true;
+        meta.pack_path = 'source-files/' + name;
+      });
+    }
     return KHCore.build(p, images, { template: TEMPLATE, fontsCss: FONTS, displayImages: display, attachments: attachments });
   }
   function download(name, data, type) {
