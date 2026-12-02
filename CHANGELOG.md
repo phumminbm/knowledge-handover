@@ -6,6 +6,15 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- A standard-library Python builder so ordinary AI chats with Python/file creation can build and return a Knowledge Pack ZIP without Node.js.
+- Original non-image source files (PDF, Word, Excel, CSV and other supplied work files) are preserved under `source-files/` and indexed in `knowledge.json`.
+- Browser Pack Builder accepts both images and original source files; Node CLI and Python CLI accept an attachments folder.
+
+### Changed
+- Host capability checks distinguish Python, Node.js, file creation and downloadable-file support instead of treating ordinary AI chats as text-only.
+- Confidentiality checks apply to both images and original source files before they are shared.
+
 ### Changed
 - READMEs: a one-line prompt that lets an AI which can run commands (Claude Code, Codex, Cursor, Gemini CLI) install the skill and start right away, with a note that web and app chats still need the zip upload.
 - READMEs: the starting examples now lead with manuals and training, and include one for an AI assistant; handing over before leaving is one example among them.
