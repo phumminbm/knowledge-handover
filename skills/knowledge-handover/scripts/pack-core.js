@@ -509,7 +509,7 @@
     [mdOpen(k), mdGlossary(k)].forEach(function (s) { if (s) parts.push(s.replace(/^# /gm, '## ')); });
     if (k.attachments && k.attachments.length) {
       parts.push('## Original source files\n\n' + k.attachments.map(function (a) {
-        return '- **' + mdEsc(a.file_name || a.original_path) + '** — ' + mdEsc(a.purpose || 'Original reference file') + '; ' + mdEsc(a.pack_path || 'source-files/') + '; confidentiality review ' + (a.sensitive_checked ? 'confirmed' : 'not confirmed');
+        return '- **' + mdEsc(a.file_name || a.original_path) + '** — ' + mdEsc(a.purpose || 'Original reference file') + '; ' + mdEsc(a.pack_path || 'excluded pending confidentiality review') + '; confidentiality review ' + (a.sensitive_checked ? 'confirmed' : 'not confirmed');
       }).join('\n') + '\n');
     }
     return parts.join('\n');
@@ -647,6 +647,7 @@
     var names = Object.keys(images);
     var attachments = opts.attachments || {};
     var attachmentNames = Object.keys(attachments);
+    var includedAttachmentNames = [];
     if (attachmentNames.length) {
       k.attachments = k.attachments || [];
       attachmentNames.forEach(function (name) {
@@ -655,7 +656,12 @@
           meta = { file_name: name.split('/').pop(), original_path: name, purpose: 'Original source file supplied by the giver', sensitive_checked: false };
           k.attachments.push(meta);
         }
-        meta.pack_path = 'source-files/' + safeRel(name);
+        if (meta.sensitive_checked) {
+          meta.pack_path = 'source-files/' + safeRel(name);
+          includedAttachmentNames.push(name);
+        } else {
+          meta.pack_path = null;
+        }
       });
     }
     var warnings = secretWarnings.concat(validate(k, names, attachmentNames));
@@ -697,9 +703,9 @@
     add('open-questions.md', mdOpen(k));
     add('glossary.md', mdGlossary(k));
     add('change-log.md', mdChanges(k));
-    add('manifest.yaml', manifest(k, names, attachmentNames));
+    add('manifest.yaml', manifest(k, names, includedAttachmentNames));
     names.forEach(function (n) { add('visuals/' + safeRel(n), images[n]); });
-    attachmentNames.forEach(function (n) { add('source-files/' + safeRel(n), attachments[n]); });
+    includedAttachmentNames.forEach(function (n) { add('source-files/' + safeRel(n), attachments[n]); });
 
     var zipName = 'knowledge-handover_' + safeSeg(k.pack_id, 'KP-DRAFT') + '_' + safeSeg(k.saved_at, today()) + '.zip';
     return { files: files, warnings: warnings, zipName: zipName, root: root.slice(0, -1), pack: k };
