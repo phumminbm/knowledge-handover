@@ -59,8 +59,8 @@ The AI gets to know the work, asks you to send screenshots, the files you work i
 
 ### 2. The Pack gets built
 
-- If the AI can run code (Claude with code execution, Claude Code, Codex, Gemini CLI), it builds the zip for you.
-- If not, open the **[Pack Builder](https://phumminbm.github.io/knowledge-handover/)**, paste the latest save block, drop in your images, and download the zip. It runs entirely in your browser; nothing is uploaded.
+- If the current AI chat can create files and run Python or Node.js, it builds the ZIP and attaches it in the same chat. This can work in ordinary ChatGPT Chat or Claude Chat; coding products are not required.
+- If the chat cannot build files, open the **[Pack Builder](https://phumminbm.github.io/knowledge-handover/)**, paste the latest save block, add the original images and source files, and download the ZIP. It runs entirely in your browser; nothing is uploaded.
 
 <img src="docs/images/pack-builder.jpg" alt="The Pack Builder: paste the save block, add images, build" width="720">
 
@@ -140,6 +140,7 @@ knowledge-handover_KP-2569-0042_2026-11-30.zip
 ├── processes/…          one folder per task: workflow, procedures, decisions, troubleshooting, scenarios
 ├── documents/           every task as an SOP, work instruction, runbook or developer guide (.docx or .md, plus a print page)
 ├── visuals/             original images, untouched
+├── source-files/        original PDFs, Word, Excel, CSV and other source files supplied by the giver
 ├── open-questions.md    what is still unanswered, and whom to ask
 └── knowledge.json       the source of everything; paste it back into a chat to update the Pack
 ```

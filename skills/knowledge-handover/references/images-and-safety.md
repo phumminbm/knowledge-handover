@@ -10,10 +10,12 @@ For each image record, where available: file name (`P03-S07.jpg`), the step it b
 
 ## Files, examples and links
 
-Spreadsheets, documents, PDFs and finished examples are for you to read, not to ship: the Pack carries only images.
-- Read them and write what matters into the steps: sheet and column names, formulas, required fields, what "done" looks like. Mark what you inferred `ai_inferred` until the giver confirms it.
-- Record where the official copy lives (shared drive folder, system, page) in the step's `inputs`, `outputs` or `system`, so the receiver can find it.
-- If a picture of the file helps the receiver, ask for a screenshot of it, checked like any other image.
+Spreadsheets, documents, PDFs, templates and finished examples are useful both as evidence and as handover materials.
+- Read the supplied file first and write the relevant facts into the steps: sheet and column names, formulas, required fields and what "done" looks like. Mark anything inferred `ai_inferred` until the giver confirms it.
+- Preserve the original user-supplied file under `source-files/<relative-path>` when it is relevant to the process and the giver is permitted to share it with the receiver. Keep the original bytes; do not silently rewrite the source file.
+- Add an `attachments` entry in `knowledge.json` with `file_name`, `original_path`, `process_id`, `step_id`, `purpose` and `sensitive_checked`. Set `sensitive_checked: true` only after reviewing the file and confirming it is suitable to pass on.
+- If a file is only background material and should not travel, do not include it; record where the official copy lives (shared drive folder, system, page) in the step's `inputs`, `outputs` or `system` instead.
+- If a picture of the file helps the receiver, also include a screenshot as an image, checked like any other image.
 - Prefer a blank template, or a finished example with customer names, prices and personal details covered.
 - A link is a pointer, not content: record it, never ask for the password, and if you cannot open it, ask for a screenshot.
 
@@ -26,7 +28,7 @@ Spreadsheets, documents, PDFs and finished examples are for you to read, not to 
 
 ## Text-only chats
 
-You can see images the giver sends, but you cannot store them in a save block. Tell the giver exactly what to name each file (`P01-S03.jpg`) and to keep them in one folder; they add them in the Pack Builder at the end.
+Images and original files cannot travel inside a text save block. If this chat cannot persist the uploaded bytes, tell the giver exactly which files must be selected in the Pack Builder at the end. Keep image names matching their step (for example `P01-S03.jpg`); source files can keep their original names and folder structure. Never claim a file is in the ZIP until the builder has received it.
 
 ## Needed data vs other people's private data
 

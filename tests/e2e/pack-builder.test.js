@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { chromium, example, ROOT, SKILL } = require('./helpers');
+const { execFileSync } = require('child_process');
 
 const skip = !chromium && 'playwright not installed';
 let browser;
@@ -77,6 +78,27 @@ test('no horizontal scroll at 360px', { skip }, async () => {
   const { page, context } = await open({ width: 360, height: 780 });
   await paste(page);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await context.close();
+});
+
+test('the browser Pack Builder keeps non-image source files in source-files/', { skip }, async () => {
+  const { page, context, errors } = await open();
+  await paste(page);
+  await page.setInputFiles('#files', [{
+    name: 'approval.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('field,value\\nstatus,approved\\n')
+  }]);
+  await page.waitForFunction(() => document.getElementById('imgs').textContent.includes('approval.csv'));
+  assert.match(await page.textContent('#warn'), /confidentiality review is not confirmed/);
+  await page.check('#reviewFiles');
+  assert.doesNotMatch(await page.textContent('#warn'), /confidentiality review is not confirmed/);
+  const dl = page.waitForEvent('download');
+  await page.click('#buildZip');
+  const file = await (await dl).path();
+  const names = execFileSync('python3', ['-c', 'import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);print(z.testzip() or "ok");print("\\n".join(z.namelist()))', file], { encoding: 'utf8' });
+  assert.ok(names.includes('KP-2026-0001/source-files/approval.csv'));
+  assert.deepStrictEqual(errors, []);
   await context.close();
 });
 

@@ -59,8 +59,8 @@ AI จะทำความรู้จักงานของคุณ ขอ�
 
 ### 2. สร้าง Pack
 
-- ถ้า AI รันโค้ดได้ (Claude ที่เปิด Code execution, Claude Code, Codex, Gemini CLI) AI จะสร้างไฟล์ zip ให้เอง
-- ถ้ารันโค้ดไม่ได้ ให้เปิด **[Pack Builder](https://phumminbm.github.io/knowledge-handover/)** วาง save block ล่าสุด ลากรูปใส่ แล้วดาวน์โหลด zip ทุกอย่างทำงานในเบราว์เซอร์ของคุณ ไม่มีการอัปโหลดข้อมูลไปไหน
+- ถ้าแชต AI ปัจจุบันสร้างไฟล์และรัน Python หรือ Node.js ได้ AI จะสร้าง ZIP แล้วแนบกลับมาในแชตเดิมได้เลย ใช้ ChatGPT Chat หรือ Claude Chat ปกติได้ ไม่จำเป็นต้องใช้เครื่องมือสำหรับเขียนโค้ดโดยเฉพาะ
+- ถ้าแชตนั้นสร้างไฟล์ไม่ได้ ให้เปิด **[Pack Builder](https://phumminbm.github.io/knowledge-handover/)** วาง save block ล่าสุด แล้วเพิ่มทั้งรูปต้นฉบับและไฟล์งานที่เกี่ยวข้องก่อนดาวน์โหลด ZIP ทุกอย่างทำงานในเบราว์เซอร์ ไม่มีการอัปโหลดไฟล์จาก Builder
 
 <img src="docs/images/pack-builder.jpg" alt="Pack Builder: วาง save block ใส่รูป แล้วกดสร้าง" width="720">
 
@@ -140,6 +140,7 @@ knowledge-handover_KP-2569-0042_2026-11-30.zip
 ├── processes/…          แยกโฟลเดอร์ละงาน: ขั้นตอน กฎ การแก้ปัญหา สถานการณ์ตัวอย่าง
 ├── documents/           ทุกงานเป็น SOP, Work Instruction, Runbook หรือ Developer guide (.docx หรือ .md และหน้าพร้อมพิมพ์)
 ├── visuals/             ภาพต้นฉบับ ไม่มีการแก้ไข
+├── source-files/        ไฟล์ต้นฉบับ เช่น PDF, Word, Excel, CSV และตัวอย่างงาน
 ├── open-questions.md    เรื่องที่ยังไม่มีคำตอบ และควรถามใคร
 └── knowledge.json       ข้อมูลต้นทางทั้งหมด วางกลับเข้าแชตเพื่ออัปเดต Pack ได้
 ```

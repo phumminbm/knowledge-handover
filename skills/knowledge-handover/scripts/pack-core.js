@@ -204,7 +204,7 @@
   }
 
   // ── Validation ──────────────────────────────────────────────────────────
-  function validate(k, imageNames) {
+  function validate(k, imageNames, attachmentNames) {
     var w = redactSecrets(JSON.parse(JSON.stringify(k || {})));
     var have = {};
     (imageNames || []).forEach(function (n) { have[n] = 1; });
@@ -243,6 +243,14 @@
         if ((s.pins || []).some(function (pin) { return !pin.confirmed; })) w.push(s.id + ': pin positions not yet confirmed.');
       });
     });
+    if (attachmentNames) {
+      var haveAttachments = {};
+      attachmentNames.forEach(function (n) { haveAttachments[n] = 1; });
+      (k.attachments || []).forEach(function (a) {
+        if (a.original_path && !haveAttachments[a.original_path]) w.push('Source file ' + a.original_path + ' was not provided.');
+        if (!a.sensitive_checked) w.push('Source file ' + (a.file_name || a.original_path || 'unnamed') + ': confidentiality review is not confirmed; file excluded from ZIP.');
+      });
+    }
     if (hasHandover(k) && k.handover.expires && k.handover.expires < today()) w.push('Handover status expired on ' + k.handover.expires + '.');
     return w;
   }
@@ -256,6 +264,9 @@
   function safeSeg(s, fallback) {
     s = String(s == null ? '' : s).replace(/[\/\\:*?"<>|\x00-\x1f]+/g, '-').replace(/\.{2,}/g, '.').replace(/^[.\s-]+|[.\s]+$/g, '');
     return s.slice(0, 80) || fallback;
+  }
+  function safeRel(s) {
+    return String(s == null ? '' : s).replace(/\\/g, '/').split('/').filter(function (p) { return p && p !== '.' && p !== '..'; }).map(function (p) { return safeSeg(p, 'file'); }).join('/') || 'file';
   }
   function folderFor(p) {
     var sl = slug(p.slug || p.name);
@@ -439,7 +450,7 @@
   }
 
   function yamlStr(v) { return JSON.stringify(v == null ? '' : String(v)); }
-  function manifest(k, imageNames) {
+  function manifest(k, imageNames, attachmentNames) {
     return [
       'schema_version: ' + yamlStr(k.schema_version || '1.0'),
       'knowledge_pack_id: ' + yamlStr(k.pack_id),
@@ -454,6 +465,7 @@
       'review_status: ' + yamlStr(k.stage === 'complete' ? 'reviewed-by-giver' : 'draft'),
       'source_type: "interview"',
       'assets: [' + (imageNames || []).map(yamlStr).join(', ') + ']',
+      'source_files: [' + (attachmentNames || []).map(yamlStr).join(', ') + ']',
       'confidentiality: ' + yamlStr(k.confidentiality || 'unset'),
       ''
     ].join('\n');
@@ -495,6 +507,11 @@
       });
     });
     [mdOpen(k), mdGlossary(k)].forEach(function (s) { if (s) parts.push(s.replace(/^# /gm, '## ')); });
+    if (k.attachments && k.attachments.length) {
+      parts.push('## Original source files\n\n' + k.attachments.map(function (a) {
+        return '- **' + mdEsc(a.file_name || a.original_path) + '** — ' + mdEsc(a.purpose || 'Original reference file') + '; ' + mdEsc(a.pack_path || 'excluded pending confidentiality review') + '; confidentiality review ' + (a.sensitive_checked ? 'confirmed' : 'not confirmed');
+      }).join('\n') + '\n');
+    }
     return parts.join('\n');
   }
 
@@ -510,6 +527,7 @@
       '- **Documents:** `documents/` has every task as the document its line of work uses: an SOP or work instruction as a Word file (`.docx`), a runbook or developer guide in Markdown (`.md`), and each as a print-ready page (`.html`; press Ctrl+P and choose Save as PDF). Document number, owner, effective date and approver are left blank to fill in.',
       '- **Unanswered questions:** `open-questions.md`.',
       '- **Original images:** `visuals/` (unaltered).',
+      '- **Original files:** `source-files/` contains source spreadsheets, documents, PDFs and examples approved for handover; unreviewed files are excluded.',
       '- **Keeping it current:** `knowledge.json` is the source of everything here. Paste it into a chat that has the knowledge-handover skill, or into the Pack Builder, to update and rebuild the pack.',
       '',
       'Confidentiality: ' + (k.confidentiality || 'unset') + '. Store and share this pack only through channels your organisation approves.',
@@ -627,7 +645,26 @@
     if (!k.saved_at) k.saved_at = today();
     images = images || {};
     var names = Object.keys(images);
-    var warnings = secretWarnings.concat(validate(k, names));
+    var attachments = opts.attachments || {};
+    var attachmentNames = Object.keys(attachments);
+    var includedAttachmentNames = [];
+    if (attachmentNames.length) {
+      k.attachments = k.attachments || [];
+      attachmentNames.forEach(function (name) {
+        var meta = k.attachments.filter(function (a) { return a.original_path === name; })[0];
+        if (!meta) {
+          meta = { file_name: name.split('/').pop(), original_path: name, purpose: 'Original source file supplied by the giver', sensitive_checked: false };
+          k.attachments.push(meta);
+        }
+        if (meta.sensitive_checked) {
+          meta.pack_path = 'source-files/' + safeRel(name);
+          includedAttachmentNames.push(name);
+        } else {
+          meta.pack_path = null;
+        }
+      });
+    }
+    var warnings = secretWarnings.concat(validate(k, names, attachmentNames));
     var root = safeSeg(k.pack_id, 'KP-DRAFT') + '/';
     var files = [];
     var add = function (path, data) { if (data) files.push({ path: root + path, data: data }); };
@@ -666,8 +703,9 @@
     add('open-questions.md', mdOpen(k));
     add('glossary.md', mdGlossary(k));
     add('change-log.md', mdChanges(k));
-    add('manifest.yaml', manifest(k, names));
-    names.forEach(function (n) { add('visuals/' + safeSeg(n, 'image'), images[n]); });
+    add('manifest.yaml', manifest(k, names, includedAttachmentNames));
+    names.forEach(function (n) { add('visuals/' + safeRel(n), images[n]); });
+    includedAttachmentNames.forEach(function (n) { add('source-files/' + safeRel(n), attachments[n]); });
 
     var zipName = 'knowledge-handover_' + safeSeg(k.pack_id, 'KP-DRAFT') + '_' + safeSeg(k.saved_at, today()) + '.zip';
     return { files: files, warnings: warnings, zipName: zipName, root: root.slice(0, -1), pack: k };

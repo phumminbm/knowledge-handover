@@ -9,15 +9,16 @@ The skill is a set of instructions and scripts that run inside the AI app you ch
 The skill tells the AI to:
 - never record passwords, keys or one-time codes, and to tell you to change any secret you paste;
 - point to the official record (CRM, patient system, register) instead of copying personal contact details, health information, salaries or prices;
-- ask you to crop or cover personal data in screenshots and photos before they go into a Pack.
+- check screenshots, photos and original source files for sensitive information, and ask you to crop, cover or exclude material that should not be passed on;
+- include relevant original PDFs, Word, Excel, CSV and other supplied files only when the giver is permitted to share them with the receiver. The AI app processes uploads under its own privacy terms.
 
 ## The Pack Builder and START-HERE.html
 
-Both are single HTML files that run entirely in your browser. They make no network requests: fonts and images are embedded, nothing is uploaded, and nothing is stored outside your browser. The hosted Pack Builder on GitHub Pages is the same file; GitHub serves it, so GitHub sees that the page was requested, but not what you paste into it.
+Both are single HTML files that run entirely in your browser. The Pack Builder accepts images and original source files; it uses them to build the ZIP locally and makes no upload requests. The hosted Pack Builder on GitHub Pages is the same file; GitHub serves it, so GitHub sees that the page was requested, but not what you paste or add to it.
 
 ## Knowledge Packs
 
-A Pack contains whatever the giver shared. Treat it as an internal document: store and send it only through channels your organisation approves, such as its shared drive, rather than personal email or public links.
+A Pack contains whatever the giver chose to pass on, including original files in source-files/. Treat it as an internal document: review its contents and store or send it only through channels your organisation approves, such as its shared drive, rather than personal email or public links.
 
 ## Contact
 
