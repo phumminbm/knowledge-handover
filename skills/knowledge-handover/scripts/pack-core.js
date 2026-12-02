@@ -698,7 +698,7 @@
     add('glossary.md', mdGlossary(k));
     add('change-log.md', mdChanges(k));
     add('manifest.yaml', manifest(k, names, attachmentNames));
-    names.forEach(function (n) { add('visuals/' + safeSeg(n, 'image'), images[n]); });
+    names.forEach(function (n) { add('visuals/' + safeRel(n), images[n]); });
     attachmentNames.forEach(function (n) { add('source-files/' + safeRel(n), attachments[n]); });
 
     var zipName = 'knowledge-handover_' + safeSeg(k.pack_id, 'KP-DRAFT') + '_' + safeSeg(k.saved_at, today()) + '.zip';
