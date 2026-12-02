@@ -1,60 +1,70 @@
 # Hosts, saving, building and delivery
 
-## Check what the host can do
+## Check what the current chat can do
 
-At the start, find out (by looking at your tools, not by asking the user) and tell the user once, in plain words:
+Inspect the tools available in this session; never infer capabilities from the product name or plan. ChatGPT Chat and Claude Chat may be able to create downloadable files when their code/file tools are enabled. The user does not need to be in Codex, Claude Code or Cowork for a ZIP to be returned.
 
-| Capability | If yes | If no |
-|---|---|---|
-| Write files | Save `knowledge.json` after each task; build the Pack yourself | Give save blocks; the user keeps them |
-| Run code (Node) | `node scripts/build_pack.js …` builds the Pack and zip | The user builds it in the Pack Builder |
-| Offer downloads | Offer `knowledge.json` and the zip as downloads | Text save blocks only |
-| Tappable choices | Use them for questions | Numbered options + "Other" |
-| See images | Read screenshots and photos, help place pins; if you can also save files, store each uploaded image under its step name (`P01-S03.jpg`) yourself | Ask the giver to describe each image |
-| Render HTML | Show diagrams and the page preview | Numbered steps + Mermaid |
+| Capability in this session | What to do |
+|---|---|
+| Read images and uploaded files | Read the real material first; map each file to the relevant process or step. |
+| Create files and run Python | Prefer the bundled `scripts/build_pack_python.py` builder. This works with Python's standard library and does not require Node.js. |
+| Create files and run Node.js | Use `scripts/build_pack.js`; it remains the reference builder. |
+| Create downloadable files but no runtime | Write the save block and use the browser Pack Builder. |
+| Text-only chat | Give the cumulative save block and Pack Builder link. The user must add their images and original files there. |
+| Attach files back to the chat | Attach the completed ZIP directly. If unavailable, explain where it was created and provide the supported download route. |
 
-Three working modes follow from this:
-1. **Writes files and runs code** (e.g. Claude with code execution, Codex CLI, Gemini CLI): you keep `knowledge.json` up to date, save uploaded images under their step names, and build the Pack directly.
-2. **Creates downloadable files**: you hand over `knowledge.json` and, if you can build it, the zip.
-3. **Text-only chat** (many free plans): save blocks plus the Pack Builder.
+Do not claim a ZIP was created or attached unless the file exists and the host reports it as available to the user.
 
-Never say something is saved unless it is. In a text-only chat, say: "I can't keep this between chats — please keep the save block below."
+## Three build routes
 
-## Save blocks
+### 1. Python runtime (preferred for ordinary AI chats)
 
-- At the end of every session, after each finished task, and before anything long: output the latest **cumulative** block (everything so far, not just today).
-- Header line: `KNOWLEDGE-HANDOVER SAVE · <pack_id> · v<version> · <date>`, then the JSON in a fenced `json` block.
-- Bump `version` every time and add a `change_log` entry.
-- Generate `pack_id` once (`KP-<year>-<4 random digits>`) and keep it forever; it is how a new chat knows which pack it is.
-- When a user pastes a block: validate it, say what you found ("Pack KP-2569-0042, v4: 3 of 8 tasks captured, next is P04"), and continue. If two blocks disagree, ask which is newer (higher version wins by default).
-- If a block becomes too long for the host, split it: one block for the core (role, tasks, handover) and one per task, each with the same `pack_id` and version. The Pack Builder accepts several blocks pasted together.
-
-## Building
-
-**With Node available:**
+Use the Python builder included in this skill. It uses only the Python standard library and produces the same Pack layout as the Node/browser builders.
 
 ```bash
-node scripts/build_pack.js knowledge.json --images ./images --out ./out
+python scripts/build_pack_python.py knowledge.json \
+  --images ./images \
+  --attachments ./source-files \
+  --out ./out
 ```
 
-This writes `./out/<pack_id>/` and `./out/knowledge-handover_<pack_id>_<date>.zip`. Add `--no-zip` to skip the zip. It accepts a raw `knowledge.json` or a pasted save block file. Check the console for warnings (missing images, broken branch targets, unconfirmed safety steps) and fix what you can.
+The builder writes `./out/<pack_id>/` and `./out/knowledge-handover_<pack_id>_<date>.zip`. Both `--images` and `--attachments` are optional. The alias `--files` is also accepted for `--attachments`. It accepts raw `knowledge.json` or a complete save block text file. Check warnings before delivering, especially missing images, missing original files and confidentiality checks.
 
-**Without Node:** send the user to the Pack Builder — the file `pack-builder.html` in the skill's release, or its web link. They paste the latest save block (or several), drop in the image folder, choose the accent colour if not set, and click Build to download the zip. Everything runs in their browser; nothing is uploaded.
+When the chat can create downloadable files, attach the ZIP to the same conversation. ChatGPT or Claude Chat does not need to be replaced by a coding product; the current session only needs access to Python/file creation.
 
-If you can write files but not run Node, write `knowledge.json` and tell the user to open it in the Pack Builder.
+### 2. Node.js runtime
+
+```bash
+node scripts/build_pack.js knowledge.json \
+  --images ./images \
+  --attachments ./source-files \
+  --out ./out
+```
+
+This writes the same folder and ZIP structure. Use it when Node is available; it is not a requirement for ordinary Chat.
+
+### 3. Browser Pack Builder (fallback)
+
+When the current chat cannot create the ZIP itself, send the user to the Pack Builder — the bundled `assets/pack-builder.html` or its web link. The user pastes the latest save block and drops in both images and original files (PDF, Word, Excel, CSV and other source files), then downloads the ZIP. Processing happens in their browser; nothing is uploaded.
+
+The browser builder stores image files under `visuals/` and embeds display copies in `START-HERE.html`. Other uploaded files are stored unchanged under `source-files/`.
+
+## Save blocks and binary files
+
+- At the end of every session, after each finished task, and before anything long: output the latest cumulative save block, including everything captured so far.
+- Bump `version` every time and add a `change_log` entry.
+- Generate `pack_id` once and keep it forever.
+- Save blocks carry structured knowledge and file metadata; they cannot carry the actual image, spreadsheet, document or PDF bytes.
+- Never tell the user that a binary file is in the Pack merely because it was discussed or parsed in chat. The file must be available to the builder as an uploaded file or a local file.
+- If the host can write files, save uploaded images and source files alongside `knowledge.json` and build the ZIP. Otherwise, tell the giver exactly which files must be added in the browser Pack Builder.
+- If a save block is too long, split it per task. The Pack Builder accepts several blocks from the same pack.
 
 ## Delivering the Pack
 
 Give the giver:
-1. **The zip**, named `knowledge-handover_<pack_id>_<date>.zip`.
-2. **The message to send with it** (`handover_message` in the JSON, also written to `handover-message.txt`), in the giver's language. Keep it short, e.g.:
+1. The ZIP named `knowledge-handover_<pack_id>_<date>.zip`. Attach it directly to the same chat when file downloads are supported.
+2. The ready-to-send message from `handover_message`, also written to `handover-message.txt`.
+3. A brief note on unresolved warnings and the need to share the Pack only through channels approved by the organisation.
 
-   > I've put together a knowledge pack for [work]. The easiest way to start: attach this zip to any AI chat (if the chat won't take a zip, attach **PACK-FOR-AI.md**) and say "teach me from this pack". The AI will explain the work first, then give you **START-HERE.html** and walk you through it. No AI? Just open START-HERE.html in your browser.
+The receiver can attach the ZIP to any AI chat and say "teach me from this pack", or open `START-HERE.html` in a browser. `START-HERE.html` and `PACK-FOR-AI.md` are also standalone fallbacks.
 
-   Mention urgent items ("what's urgent first", "urgent items are at the top") only when the Pack has handover items.
-
-   Lead with the AI route because a receiver who is told what they're looking at first is less likely to get lost; keep the browser route as the fallback.
-
-3. **Advice, in one or two lines:** share it as a link from the organisation's approved shared drive rather than an email attachment (size limits, access control), and send a copy to the manager or process owner so the knowledge isn't lost if nobody has taken the work on yet. Local-only copies can be lost when a device is replaced.
-
-`START-HERE.html` and `PACK-FOR-AI.md` each work on their own, so a receiver on a phone can open just one file.
