@@ -80,6 +80,27 @@ test('build produces every Pack file', () => {
   assert.match(r.zipName, /^knowledge-handover_KP-2026-0001_\d{4}-\d{2}-\d{2}\.zip$/);
 });
 
+test('build includes original source files and records their review status', () => {
+  const attachments = { 'templates/approval.csv': new TextEncoder().encode('field,value\\nname,example\\n') };
+  const r = core.build(example(), {}, { template, fontsCss: '', attachments });
+  const paths = r.files.map((f) => f.path);
+  assert.ok(paths.includes('KP-2026-0001/source-files/templates/approval.csv'));
+  const k = JSON.parse(r.files.find((f) => f.path.endsWith('/knowledge.json')).data);
+  assert.deepStrictEqual(k.attachments[0], {
+    file_name: 'approval.csv', original_path: 'templates/approval.csv',
+    purpose: 'Original source file supplied by the giver', sensitive_checked: false,
+    pack_path: 'source-files/templates/approval.csv'
+  });
+  assert.ok(r.warnings.some((w) => /confidentiality review is not confirmed/.test(w)));
+  assert.match(r.files.find((f) => f.path.endsWith('/PACK-FOR-AI.md')).data, /approval.csv/);
+  assert.match(r.files.find((f) => f.path.endsWith('/manifest.yaml')).data, /source_files:/);
+});
+
+test('validate warns when a declared original file is missing from the build', () => {
+  const k = { pack_id: 'KP-1', attachments: [{ file_name: 'source.pdf', original_path: 'source.pdf', sensitive_checked: true }] };
+  assert.match(core.validate(k, [], []).join('\\n'), /Source file source.pdf was not provided/);
+});
+
 test('START-HERE.html keeps pack text inside its data script', () => {
   const k = example();
   k.title = '</script><script>window.__pwned=1</script>';
