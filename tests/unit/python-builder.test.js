@@ -63,7 +63,7 @@ test('Python builder excludes an original source file until review is confirmed'
   pack.attachments = [{ file_name: 'private-example.csv', original_path: 'private-example.csv', purpose: 'Example', sensitive_checked: false }];
   fs.writeFileSync(packPath, JSON.stringify(pack));
   const stdout = execFileSync('python3', [SCRIPT, packPath, '--attachments', attachments, '--out', out], { encoding: 'utf8' });
-  const zipPath = stdout.match(/zip:\\s+(.+)/)[1].trim();
+  const zipPath = stdout.match(/zip:\s+(.+)/)[1].trim();
   const report = execFileSync('python3', ['-c', 'import json,sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);p=json.loads(z.read("KP-2026-0001/knowledge.json"));print(json.dumps({"names":z.namelist(),"pack":p}))', zipPath], { encoding: 'utf8' });
   const result = JSON.parse(report);
   assert.ok(!result.names.includes('KP-2026-0001/source-files/private-example.csv'));
