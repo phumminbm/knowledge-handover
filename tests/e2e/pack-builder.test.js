@@ -89,6 +89,9 @@ test('the browser Pack Builder keeps non-image source files in source-files/', {
     buffer: Buffer.from('field,value\\nstatus,approved\\n')
   }]);
   await page.waitForFunction(() => /approval\\.csv/.test(document.getElementById('imgs').textContent));
+  assert.match(await page.textContent('#warn'), /confidentiality review is not confirmed/);
+  await page.check('#reviewFiles');
+  assert.doesNotMatch(await page.textContent('#warn'), /confidentiality review is not confirmed/);
   const dl = page.waitForEvent('download');
   await page.click('#buildZip');
   const file = await (await dl).path();
