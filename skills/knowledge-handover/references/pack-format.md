@@ -112,6 +112,7 @@ glossary         [{ term, meaning }]
 images           { "<file name>": { caption, captured_at, sensitive_checked (bool) } }
 attachments      [{ file_name, original_path, process_id, step_id, purpose, sensitive_checked (bool), pack_path }]
                  original non-image files supplied by the giver; bytes are stored under source-files/
+                 only when sensitive_checked is true. Otherwise pack_path is null and the file is excluded from the ZIP.
 change_log       [{ date, version, change, by }]
 handover_message text the giver can send with the zip (written in the giver's language)
 ```
@@ -208,4 +209,4 @@ For technical work, record `command` exactly as typed and `expected` as it appea
 └── README.md                     how to open and use the pack
 ```
 
-Only files with content are written. `START-HERE.html` embeds image display copies, so it can be sent alone; very large photo sets may make it heavy, so prefer a few clear images per task. Original images remain unchanged in `visuals/`. Original non-image files remain unchanged in `source-files/` and are listed in `knowledge.json`; they are not embedded into `START-HERE.html`. Every task gets `documents/<id>-<slug>.html` plus a `.docx` (SOP, work instruction) or `.md` (runbook, developer guide). Each has the sections of its type and the procedure in the shape of the task's view. Status stays "Draft" until the task is complete, every item is `validated`, every "who can do it" label and pin is confirmed, and no open question points at it. Unconfirmed items are flagged. Document number, owner, effective date, approver and sign-off are left blank.
+Only files with content are written. `START-HERE.html` embeds image display copies, so it can be sent alone; very large photo sets may make it heavy, so prefer a few clear images per task. Original images remain unchanged in `visuals/`. Original non-image files remain unchanged in `source-files/` only after `sensitive_checked: true`; files awaiting review remain listed in `knowledge.json` with `pack_path: null` and are excluded from the ZIP. They are not embedded into `START-HERE.html`. Every task gets `documents/<id>-<slug>.html` plus a `.docx` (SOP, work instruction) or `.md` (runbook, developer guide). Each has the sections of its type and the procedure in the shape of the task's view. Status stays "Draft" until the task is complete, every item is `validated`, every "who can do it" label and pin is confirmed, and no open question points at it. Unconfirmed items are flagged. Document number, owner, effective date, approver and sign-off are left blank.
