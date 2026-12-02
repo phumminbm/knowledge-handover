@@ -64,7 +64,7 @@ The browser builder stores image files under `visuals/` and embeds display copie
 Give the giver:
 1. The ZIP named `knowledge-handover_<pack_id>_<date>.zip`. Attach it directly to the same chat when file downloads are supported.
 2. The ready-to-send message from `handover_message`, also written to `handover-message.txt`.
-3. A brief note on unresolved warnings and the need to share the Pack only through channels approved by the organisation.
+3. A brief note on unresolved warnings and the need to share the Pack only through channels approved by the organisation. Include urgent items only when the Pack has handover items.
 
 The receiver can attach the ZIP to any AI chat and say "teach me from this pack", or open `START-HERE.html` in a browser. `START-HERE.html` and `PACK-FOR-AI.md` are also standalone fallbacks.
 
