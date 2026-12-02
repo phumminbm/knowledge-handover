@@ -47,7 +47,7 @@ This writes the same folder and ZIP structure. Use it when Node is available; it
 
 When the current chat cannot create the ZIP itself, send the user to the Pack Builder — the bundled `assets/pack-builder.html` or its web link. The user pastes the latest save block and drops in both images and original files (PDF, Word, Excel, CSV and other source files), then downloads the ZIP. Processing happens in their browser; nothing is uploaded.
 
-The browser builder stores image files under `visuals/` and embeds display copies in `START-HERE.html`. Other uploaded files are stored unchanged under `source-files/`.
+The browser builder stores image files under `visuals/` and embeds display copies in `START-HERE.html`. Other uploaded files are stored unchanged under `source-files/` only after the giver confirms they have been reviewed and may be handed over. Unreviewed files are listed in `knowledge.json` but excluded from the ZIP.
 
 ## Save blocks and binary files
 
